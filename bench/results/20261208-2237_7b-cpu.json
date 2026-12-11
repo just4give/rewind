@@ -1,0 +1,97 @@
+{
+  "label": "7b-cpu",
+  "model": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+  "frame_source": "/dev/video0",
+  "rows": [
+    {
+      "size": "448x252",
+      "wall_s_median": 21.3,
+      "prompt_tokens": 225,
+      "prompt_ms_median": 12886,
+      "gen_tok_s_median": 7.6,
+      "server_rss_mb": 9885,
+      "temp_max_c": 57.7,
+      "caption": "The image shows a living room with a decorated Christmas tree, stockings hung on the fireplace, and various holiday decorations. There are no people or animals visible in the frame. The room contains a coffee table, a basket, a small figurine, and other items scattered on the floor.",
+      "runs": [
+        {
+          "wall_s": 22.23,
+          "prompt_tokens": 225,
+          "prompt_ms": 12900,
+          "gen_tokens": 72,
+          "gen_ms": 9319,
+          "gen_tok_s": 7.6,
+          "text": "The image shows a living room with a fireplace, a Christmas tree, and various decorations. There are no people or vehicles visible in the frame. The room has a wooden floor and a white rug. Objects such as stockings, a basket, and a small table with items on it are present. The scene appears to be set up for a holiday celebration."
+        },
+        {
+          "wall_s": 20.37,
+          "prompt_tokens": 225,
+          "prompt_ms": 12871,
+          "gen_tokens": 58,
+          "gen_ms": 7490,
+          "gen_tok_s": 7.6,
+          "text": "The image shows a living room with a decorated Christmas tree, stockings hung on the fireplace, and various holiday decorations. There are no people or animals visible in the frame. The room contains a coffee table, a basket, a small figurine, and other items scattered on the floor."
+        }
+      ]
+    },
+    {
+      "size": "640x360",
+      "wall_s_median": 33.2,
+      "prompt_tokens": 380,
+      "prompt_ms_median": 24170,
+      "gen_tok_s_median": 7.5,
+      "server_rss_mb": 10018,
+      "temp_max_c": 59.2,
+      "caption": "The image shows a living room decorated for Christmas. There is a Santa Claus figurine on the left, a fireplace with stockings hanging above it, and various holiday decorations on the mantel. A small dog is lying on the rug in front of the fireplace. There are no people or vehicles visible in the image.",
+      "runs": [
+        {
+          "wall_s": 33.78,
+          "prompt_tokens": 380,
+          "prompt_ms": 24168,
+          "gen_tokens": 73,
+          "gen_ms": 9583,
+          "gen_tok_s": 7.5,
+          "text": "The image shows a living room decorated for Christmas. There is a Santa Claus figure on the left, a fireplace with stockings hanging above it, and a small dog lying on a white rug in the center of the room. Various holiday decorations and items are scattered around, including a small house and figurines. The room appears to be empty of people and vehicles."
+        },
+        {
+          "wall_s": 32.55,
+          "prompt_tokens": 380,
+          "prompt_ms": 24173,
+          "gen_tokens": 64,
+          "gen_ms": 8357,
+          "gen_tok_s": 7.5,
+          "text": "The image shows a living room decorated for Christmas. There is a Santa Claus figurine on the left, a fireplace with stockings hanging above it, and various holiday decorations on the mantel. A small dog is lying on the rug in front of the fireplace. There are no people or vehicles visible in the image."
+        }
+      ]
+    },
+    {
+      "size": "896x504",
+      "wall_s_median": 54.7,
+      "prompt_tokens": 657,
+      "prompt_ms_median": 45009,
+      "gen_tok_s_median": 7.3,
+      "server_rss_mb": 10228,
+      "temp_max_c": 60.7,
+      "caption": "The image shows a living room decorated for Christmas. There is a Santa Claus figure on the left side, a fireplace with stockings above it, and a coffee table with various items on it. The room has a white rug on the wooden floor, and there are some scattered toys and a small Christmas tree in the corner. No people or vehicles are visible in the image.",
+      "runs": [
+        {
+          "wall_s": 54.12,
+          "prompt_tokens": 657,
+          "prompt_ms": 44934,
+          "gen_tokens": 68,
+          "gen_ms": 9147,
+          "gen_tok_s": 7.3,
+          "text": "The image shows a living room decorated for Christmas. There is a Santa Claus figure on the left side, a fireplace with stockings hanging above it, and a coffee table with various items on it. The floor is wooden, and there is a white rug in the center. No people, vehicles, or animals are visible in the image."
+        },
+        {
+          "wall_s": 55.19,
+          "prompt_tokens": 657,
+          "prompt_ms": 45084,
+          "gen_tokens": 75,
+          "gen_ms": 10085,
+          "gen_tok_s": 7.3,
+          "text": "The image shows a living room decorated for Christmas. There is a Santa Claus figure on the left side, a fireplace with stockings above it, and a coffee table with various items on it. The room has a white rug on the wooden floor, and there are some scattered toys and a small Christmas tree in the corner. No people or vehicles are visible in the image."
+        }
+      ]
+    }
+  ]
+}

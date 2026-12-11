@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+recordings/
+*.db
+.DS_Store
+
+# media never goes in git (footage lives in ../rewind-archive)
+*.mp4
+*.mov

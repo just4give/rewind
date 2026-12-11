@@ -1,0 +1,9 @@
+# Python packages for the board's .venv (versions tested on the IQ-9075, Ubuntu 24.04, Python 3.12)
+opencv-python-headless>=5.1     # camera capture, JPEG, drawing
+numpy>=2.0
+fastapi>=0.165                  # web app + API
+uvicorn>=0.55
+onnxruntime>=1.32               # YOLO11n detector
+onnxruntime-qnn>=2.8            # detector on the Hexagon NPU / Adreno GPU (QNN); also needs qcom-fastrpc1 + fastrpc group
+fastembed>=0.9                  # BGE-small embeddings for chat search
+sqlite-vec>=0.1.9               # vector search inside rewind.db

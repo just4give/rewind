@@ -1,0 +1,15 @@
+{
+ "image": "/home/ubuntu/rewind/bench/results/20261208-2237_7b-cpu_frame.jpg",
+ "size": "504x336",
+ "npu": [
+  {
+   "wall_s": 10.87,
+   "cpu_s": 1.3,
+   "peak_rss_mb": 676,
+   "rc": -11,
+   "stdout": "> script /home/ubuntu/m6/qwen_npu/script.txt\n> version\ngenie-app pid: 3498\nlibGenie.so = 1.20.0\n> pipeline config create pipelineConfig\n> pipeline create GeniePipeline pipelineConfig\n\n> node config create imageEncoderConfig img-enc-htp.json\n> node create imageEncoder imageEncoderConfig\n\n> node config create lutEncoderConfig text-encoder.json\n> node create lutEncoder lutEncoderConfig\n\n> node config create textGeneratorConfig text-generator-bench.json\n> node create textGenerator textGeneratorConfig\n> node set textCallback textGenerator GENIE_NODE_TEXT_GENERATOR_TEXT_OUTPUT\n",
+   "stderr": "[ERROR] \"Failed to create device: 14001\"\n[ERROR] \"Device Creation failure\"\nFailure to initialize model. \n\u001b[91m/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/QAISW/FirstParty/Genie/Genie/include/GenieNode.hpp[153]: Failed to create the Genie Node (-1).\u001b[0m\n[ERROR] \"Failed to create device: 14001\"\n[ERROR] \"Device Creation failure\"\nFailure to initialize model. \n\u001b[91m/local/mnt/workspace/mlg_user_admin/QAIRT/SRC/SNPE_SRC/QAISW/FirstParty/Genie/Genie/include/GenieNode.hpp[153]: Failed to create the Genie Node (-1).\u001b[0m\n"
+  }
+ ],
+ "cpu": []
+}

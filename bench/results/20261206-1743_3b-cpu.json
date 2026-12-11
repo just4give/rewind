@@ -1,0 +1,97 @@
+{
+  "label": "3b-cpu",
+  "model": "Qwen2.5-VL-3B-Instruct-Q4_K_M.gguf",
+  "frame_source": "/dev/video0",
+  "rows": [
+    {
+      "size": "448x252",
+      "wall_s_median": 13.985,
+      "prompt_tokens": 225,
+      "prompt_ms_median": 9718.5,
+      "gen_tok_s_median": 18.200000000000003,
+      "server_rss_mb": 5348,
+      "temp_max_c": 59.0,
+      "caption": "In the image, a Santa Claus figure is standing near a fireplace, which is lit and has a Christmas tree on the mantel. A white rug is spread out on the floor, and various Christmas decorations, including a toy, are scattered around. The room has a cozy ambiance with a wooden coffee table, a couch, and a window with curtains. The room appears to be a living area decorated",
+      "runs": [
+        {
+          "wall_s": 14.11,
+          "prompt_tokens": 225,
+          "prompt_ms": 9945,
+          "gen_tokens": 77,
+          "gen_ms": 4159,
+          "gen_tok_s": 18.3,
+          "text": "In the image, a Santa Claus figure is standing next to a fireplace, which is lit and has a small Christmas tree on the mantel. The room is decorated with a white rug, a wooden coffee table, and a small Christmas tree on the table. There is also a small dog lying on the floor near the coffee table. The room has a cozy and festive atmosphere."
+        },
+        {
+          "wall_s": 13.86,
+          "prompt_tokens": 225,
+          "prompt_ms": 9492,
+          "gen_tokens": 80,
+          "gen_ms": 4357,
+          "gen_tok_s": 18.1,
+          "text": "In the image, a Santa Claus figure is standing near a fireplace, which is lit and has a Christmas tree on the mantel. A white rug is spread out on the floor, and various Christmas decorations, including a toy, are scattered around. The room has a cozy ambiance with a wooden coffee table, a couch, and a window with curtains. The room appears to be a living area decorated"
+        }
+      ]
+    },
+    {
+      "size": "640x360",
+      "wall_s_median": 22.25,
+      "prompt_tokens": 380,
+      "prompt_ms_median": 18112.0,
+      "gen_tok_s_median": 17.700000000000003,
+      "server_rss_mb": 5357,
+      "temp_max_c": 58.1,
+      "caption": "In the living room, a fireplace is lit with stockings hanging above it. A Santa Claus figure stands next to the fireplace, and a small child lies on the floor near a basket. A wooden coffee table is in the foreground, and a rug covers the floor. The room is decorated for Christmas, with a potted plant in the corner and a window with curtains.",
+      "runs": [
+        {
+          "wall_s": 22.31,
+          "prompt_tokens": 380,
+          "prompt_ms": 18196,
+          "gen_tokens": 73,
+          "gen_ms": 4084,
+          "gen_tok_s": 17.6,
+          "text": "In the frame, there is a cozy living room with a fireplace. A Santa Claus doll is standing near the fireplace, while a teddy bear is lying on the floor in front of the fireplace. The room is decorated with Christmas stockings hanging above the fireplace and a small Christmas tree on the coffee table. The living room has wooden flooring and a white rug."
+        },
+        {
+          "wall_s": 22.19,
+          "prompt_tokens": 380,
+          "prompt_ms": 18028,
+          "gen_tokens": 75,
+          "gen_ms": 4150,
+          "gen_tok_s": 17.8,
+          "text": "In the living room, a fireplace is lit with stockings hanging above it. A Santa Claus figure stands next to the fireplace, and a small child lies on the floor near a basket. A wooden coffee table is in the foreground, and a rug covers the floor. The room is decorated for Christmas, with a potted plant in the corner and a window with curtains."
+        }
+      ]
+    },
+    {
+      "size": "896x504",
+      "wall_s_median": 39.085,
+      "prompt_tokens": 657,
+      "prompt_ms_median": 34463.5,
+      "gen_tok_s_median": 17.200000000000003,
+      "server_rss_mb": 5404,
+      "temp_max_c": 59.0,
+      "caption": "In the image, a Santa Claus figure stands to the left of a fireplace, which is lit and adorned with stockings. A wooden coffee table is positioned to the right of the fireplace, holding a small Christmas tree and other decorative items. Toys are scattered on the floor in front of the fireplace. The room features a white rug, a bed with a headboard, and a window with curtains.",
+      "runs": [
+        {
+          "wall_s": 39.1,
+          "prompt_tokens": 657,
+          "prompt_ms": 34442,
+          "gen_tokens": 80,
+          "gen_ms": 4627,
+          "gen_tok_s": 17.1,
+          "text": "In the living room, a Santa Claus figure stands to the left of a fireplace. Several Christmas stockings hang above the fireplace, and a small Christmas tree is visible on the right side. Toys are scattered on the floor in front of the fireplace. A wooden coffee table with a small Christmas tree sits to the right of the fireplace. A wicker basket is placed on the floor near the fireplace. The"
+        },
+        {
+          "wall_s": 39.07,
+          "prompt_tokens": 657,
+          "prompt_ms": 34485,
+          "gen_tokens": 80,
+          "gen_ms": 4572,
+          "gen_tok_s": 17.3,
+          "text": "In the image, a Santa Claus figure stands to the left of a fireplace, which is lit and adorned with stockings. A wooden coffee table is positioned to the right of the fireplace, holding a small Christmas tree and other decorative items. Toys are scattered on the floor in front of the fireplace. The room features a white rug, a bed with a headboard, and a window with curtains."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+ "image": "/home/ubuntu/rewind/bench/results/20261208-2237_7b-cpu_frame.jpg",
+ "size": "504x336",
+ "npu": [],
+ "cpu": [
+  {
+   "wall_s": 28.41,
+   "text": "The image shows a living room with a fireplace, stockings hung above it, and various decorations, including a Santa figure and a small tree. There are no people or animals visible in the frame. The room contains furniture such as a coffee table, a couch, and a basket. The floor is wooden, and there are some toys scattered on the rug.",
+   "prompt_tokens": 297,
+   "prompt_ms": 19352,
+   "gen_tok_s": 7.9,
+   "gen_tokens": 72
+  },
+  {
+   "wall_s": 28.4,
+   "text": "The image shows a living room with a fireplace, stockings hung above it, and various decorations, including a Santa figure and a small tree. There are no people or animals visible in the frame. The room contains furniture such as a coffee table, a couch, and a basket. The floor is wooden, and there are some toys scattered on the rug.",
+   "prompt_tokens": 297,
+   "prompt_ms": 19396,
+   "gen_tok_s": 7.9,
+   "gen_tokens": 72
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rewind</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0e1014; --panel:#161a21; --line:#262c37; --text:#e9ecf2; --dim:#8f99aa; --accent:#7c5cff; --ok:#43c08a; --warn:#f1b24a; --bad:#ef6464; }
+* { box-sizing:border-box; }
+html,body { height:100%; margin:0; }
+body { background:var(--bg); color:var(--text); font-family:Lato, sans-serif; display:flex; flex-direction:column; }
+header { display:flex; align-items:center; gap:16px; padding:12px 20px; border-bottom:1px solid var(--line); }
+.brand { font-weight:900; font-size:20px; letter-spacing:.02em; }
+.brand span { color:var(--accent); }
+.tag { color:var(--dim); font-size:13px; }
+.spacer { flex:1; }
+.pill { font-size:12px; padding:4px 10px; border-radius:999px; background:var(--panel); border:1px solid var(--line); color:var(--dim); white-space:nowrap; }
+.pill b { color:var(--text); font-weight:700; }
+.pill.rec i { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--dim); margin-right:6px; vertical-align:middle; }
+.pill.rec.on i { background:var(--bad); animation:blink 1.4s infinite; }
+.pill.rec.on b { color:var(--bad); }
+.pill.rec.off i { background:#d9a400; }
+.pill.warn b { color:var(--bad); }
+button { background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font:inherit; font-size:14px; cursor:pointer; }
+button:hover { border-color:#3c4454; }
+button.primary { background:var(--accent); border-color:var(--accent); }
+main { flex:1; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(340px,1fr); gap:16px; padding:16px 20px; min-height:0; }
+.leftcol { display:flex; flex-direction:column; gap:16px; min-height:0; }
+.leftcol .video { flex:0 0 auto; aspect-ratio:16/9; max-height:52vh; }
+.chat { background:var(--panel); border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; flex:1; min-height:260px; }
+.chat h2 { margin:0; padding:12px 16px 8px; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); }
+.chat h2 .hint { text-transform:none; letter-spacing:0; font-weight:400; margin-left:8px; font-size:12px; }
+.msgs { flex:1; overflow-y:auto; padding:4px 16px 8px; display:flex; flex-direction:column; gap:10px; }
+.suggest { color:var(--dim); font-size:13px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+.suggest button { font-size:12px; padding:4px 10px; border-radius:999px; }
+.q { align-self:flex-end; background:#2a2140; border:1px solid #4b3a7a; padding:8px 12px; border-radius:12px 12px 2px 12px; max-width:80%; font-size:14px; }
+.a { align-self:flex-start; background:#11151c; border:1px solid var(--line); padding:10px 12px; border-radius:12px 12px 12px 2px; max-width:95%; font-size:14px; line-height:1.5; }
+.a .meta { margin-top:6px; }
+.cite { display:inline-block; font-size:12px; font-weight:700; color:var(--accent); background:#221c38; border-radius:5px; padding:0 5px; cursor:pointer; }
+.cards { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+.ecard { display:flex; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px; max-width:360px; }
+.ecard img { width:88px; height:50px; object-fit:cover; border-radius:4px; cursor:zoom-in; }
+.ecard .t { font-weight:700; color:var(--accent); font-size:12px; }
+.ecard .x { font-size:12px; color:#c9d1e0; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.ecard .btns { display:flex; gap:6px; margin-top:4px; }
+.ecard .btns button { font-size:11px; padding:2px 8px; border-radius:999px; }
+.look { font-size:13px; margin-top:6px; padding:6px 8px; border-left:3px solid var(--accent); background:#161a24; border-radius:4px; }
+.askbar { display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--line); }
+.askbar input { flex:1; background:#0e1014; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 12px; font:inherit; font-size:14px; }
+.typing::after { content:"\25CF\25CF\25CF"; letter-spacing:2px; color:var(--dim); animation:blink 1s infinite; }
+.video { background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; position:relative; display:flex; align-items:center; justify-content:center; }
+.video img { width:100%; height:100%; object-fit:contain; }
+.live { position:absolute; top:12px; left:12px; background:rgba(0,0,0,.6); padding:4px 10px; border-radius:6px; font-size:12px; font-weight:700; letter-spacing:.08em; }
+.live::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--bad); margin-right:6px; animation:blink 1.4s infinite; }
+@keyframes blink { 50% { opacity:.25; } }
+.feed { background:var(--panel); border:1px solid var(--line); border-radius:12px; display:flex; flex-direction:column; min-height:0; }
+.feed h2 { margin:0; padding:14px 16px 10px; font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--dim); display:flex; align-items:center; gap:8px; }
+.feed h2 .state { margin-left:auto; text-transform:none; letter-spacing:0; font-weight:400; }
+.list { overflow-y:auto; padding:0 12px 12px; flex:1; }
+.ev { display:grid; grid-template-columns:62px 1fr; gap:10px; padding:10px 6px; border-top:1px solid var(--line); animation:fadein .5s; }
+@keyframes fadein { from { opacity:0; transform:translateY(-4px);} to { opacity:1; transform:none; } }
+.ev time { font-variant-numeric:tabular-nums; font-weight:700; color:var(--accent); font-size:15px; padding-top:1px; }
+.ev .kind { display:block; font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-weight:400; margin-top:2px; }
+.ev p { margin:0 0 6px; line-height:1.4; font-size:15px; }
+.thumbs { display:flex; gap:6px; }
+.thumbs img { height:54px; border-radius:5px; border:1px solid var(--line); cursor:zoom-in; }
+.meta { font-size:11px; color:var(--dim); margin-top:4px; }
+.reasons { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 6px; }
+.reason { font-size:11px; padding:2px 7px; border-radius:999px; background:#232a36; color:#c9d1e0; border:1px solid var(--line); }
+.reason.appeared { border-color:#2f7d5b; } .reason.left { border-color:#7a5b2f; } .reason.stopped { border-color:#7a2f4b; }
+.reason.close { border-color:#8a3a3a; } .reason.motion { border-color:#3a5a8a; }
+.ev.trigger time { color:#ff9f5a; }
+.play { margin-top:6px; font-size:12px; padding:4px 10px; border-radius:999px; background:#2a2140; border-color:#4b3a7a; }
+.play:hover { border-color:var(--accent); }
+dialog video { display:none; max-width:92vw; max-height:80vh; background:#000; }
+#overlay { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.empty { color:var(--dim); text-align:center; padding:40px 10px; font-size:14px; }
+dialog { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:0; width:fit-content; max-width:92vw; overflow:hidden; }
+dialog::backdrop { background:rgba(0,0,0,.7); }
+dialog img { display:block; max-width:92vw; max-height:80vh; }
+/* width:0 + min-width:100% = the caption wraps to the image's width instead of widening the dialog */
+dialog .cap { color:var(--text); padding:10px 14px; font-size:14px; line-height:1.45; width:0; min-width:100%; box-sizing:border-box; }
+footer { padding:8px 20px 12px; color:var(--dim); font-size:12px; }
+@media (max-width:900px) { main { grid-template-columns:1fr; } .video { min-height:240px; } }
+</style></head>
+<body>
+<header>
+  <div class="brand">Re<span>wind</span></div>
+  <div class="tag">searchable memory for a camera &middot; on-device</div>
+  <div class="spacer"></div>
+  <div class="pill rec" id="recpill" title="Video is saved only around events, never continuously"><i></i><b id="rec">watching</b></div>
+  <div class="pill" id="diskpill" title="Free space on the board">disk <b id="disk">-</b></div>
+  <div class="pill">camera <b id="fps">-</b> fps</div>
+  <div class="pill">detector <b id="det">-</b></div>
+  <div class="pill">caption <b id="lat">-</b></div>
+  <button id="pause" onclick="togglePause()" title="Privacy pause: live view only, nothing is saved">Pause</button>
+  <button class="primary" onclick="describeNow()">Describe now</button>
+</header>
+<main>
+  <div class="leftcol">
+  <div class="video" id="vbox"><img id="vid" src="/stream" alt="live camera"><canvas id="overlay"></canvas><div class="live">LIVE</div></div>
+  <section class="chat">
+    <h2>Ask Rewind <span class="hint">answers come only from what the camera recorded, with the clips to prove it</span></h2>
+    <div class="msgs" id="msgs">
+      <div class="suggest">Try:
+        <button onclick="ask(this.textContent)">What happened in the last hour?</button>
+        <button onclick="ask(this.textContent)">When did someone come into the room today?</button>
+        <button onclick="ask(this.textContent)">Was anyone here this morning?</button>
+      </div>
+    </div>
+    <form class="askbar" onsubmit="event.preventDefault(); ask($('q').value)">
+      <input id="q" autocomplete="off" placeholder="Ask about the past, e.g. what happened around 5:06 pm?">
+      <button class="primary" id="askbtn">Ask</button>
+    </form>
+  </section>
+  </div>
+  <section class="feed">
+    <h2>Narration <span class="state" id="state"></span></h2>
+    <div class="list" id="list"><div class="empty" id="empty">Waiting for the first caption&hellip;</div></div>
+  </section>
+</main>
+<footer>Every line links to the frames it was written from. Rewind describes what it sees and never judges fault or identifies people; the descriptions can be wrong, so check the clip before relying on the text. Everything runs and stays on this board. <span id="keep"></span></footer>
+<dialog id="zoom" onclick="if(event.target===this){this.querySelector('video').pause();this.close()}"><img id="zimg" alt=""><video id="zvid" controls playsinline muted></video><div class="cap" id="zcap"></div></dialog>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = ts => new Date(ts*1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false});
+const seen = new Set();
+function esc(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function render(ev, prepend=true) {
+  if (seen.has(ev.id)) return; seen.add(ev.id);
+  $('empty')?.remove();
+  const el = document.createElement('div'); el.className = 'ev ' + ev.kind;
+  const reasons = (ev.objects && ev.objects.reasons || []).map(r => `<span class="reason ${r.kind}">${esc(r.text)}</span>`).join('');
+  const thumbs = ev.frames.map(f => `<img loading="lazy" src="/frames/${f}" data-f="${f}" data-t="${fmt(ev.ts)}">`).join('');
+  el.innerHTML = `<time>${fmt(ev.ts)}<span class="kind">${ev.kind}</span></time>
+    <div>${reasons ? `<div class="reasons">${reasons}</div>` : ''}<p>${esc(ev.text)}</p><div class="thumbs">${thumbs}</div>
+    ${ev.clip ? `<button class="play">&#9654; Play clip</button>` : ''}
+    <div class="meta">${ev.frames.length} frame(s) &middot; ${ev.latency_s ?? '-'} s${ev.clip ? ' &middot; video clip' : ''}</div></div>`;
+  el.querySelectorAll('.thumbs img').forEach(img => img.onclick = () => {
+    $('zvid').pause(); $('zvid').style.display = 'none'; $('zimg').style.display = 'block';
+    $('zimg').src = img.src; $('zcap').textContent = `${img.dataset.t} — ${ev.text}`; $('zoom').showModal(); });
+  const pb = el.querySelector('.play');
+  if (pb) pb.onclick = () => playClip(ev.id);
+  const list = $('list'); prepend ? list.prepend(el) : list.append(el);
+}
+// ------------------------------------------------------------------ chat
+const evCache = {};
+function citeHtml(text) {
+  return esc(text).replace(/\[E(\d+)\]/g, (m, id) => `<span class="cite" data-id="${id}">${evCache[id] ? evCache[id].time : 'E' + id}</span>`);
+}
+function ecard(e, question) {
+  const d = document.createElement('div'); d.className = 'ecard';
+  const thumb = e.frames.length ? `<img src="/frames/${e.frames[e.frames.length - 1]}" alt="">` : '';
+  d.innerHTML = `${thumb}<div><div class="t">${e.time}</div><div class="x">${esc(e.text)}</div>
+    <div class="btns">${e.clip ? '<button class="pc">&#9654; Clip</button>' : ''}<button class="lk">Look again</button></div></div>`;
+  d.querySelector('img')?.addEventListener('click', ev => { $('zvid').pause(); $('zvid').style.display='none'; $('zimg').style.display='block';
+    $('zimg').src = ev.target.src; $('zcap').textContent = `${e.time} \u2014 ${e.text}`; $('zoom').showModal(); });
+  d.querySelector('.pc')?.addEventListener('click', () => playClip(e.id));
+  d.querySelector('.lk').addEventListener('click', async (ev) => {
+    const b = ev.target; b.disabled = true; b.textContent = 'Looking\u2026';
+    const r = await (await fetch('/api/chat/look', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({event_id: e.id, question})})).json();
+    const box = document.createElement('div'); box.className = 'look';
+    box.textContent = r.error ? r.error : `Looked again at ${e.time} (${r.frames} frame${r.frames > 1 ? 's' : ''}, ${r.seconds} s): ${r.answer}`;
+    d.after(box); b.textContent = 'Look again'; b.disabled = false;
+  });
+  return d;
+}
+async function ask(question) {
+  question = (question || '').trim(); if (!question) return;
+  $('q').value = ''; $('askbtn').disabled = true;
+  document.querySelector('.suggest')?.remove();
+  const msgs = $('msgs');
+  const qd = document.createElement('div'); qd.className = 'q'; qd.textContent = question; msgs.append(qd);
+  const ad = document.createElement('div'); ad.className = 'a'; ad.innerHTML = '<span class="body typing"></span>'; msgs.append(ad);
+  msgs.scrollTop = msgs.scrollHeight;
+  const body = ad.querySelector('.body'); let text = '', events = {}, t0 = Date.now();
+  try {
+    const res = await fetch('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({question})});
+    const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+    while (true) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream:true});
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        const name = (chunk.match(/^event: (.*)$/m) || [])[1], data = JSON.parse((chunk.match(/^data: (.*)$/m) || [,'{}'])[1]);
+        if (name === 'context') { events = data.events; Object.assign(evCache, events);
+          body.dataset.status = data.window ? `looking at ${data.window}, ${Object.keys(events).length} events` : `${Object.keys(events).length} related events`; }
+        else if (name === 'token') { text += data.text; body.classList.remove('typing'); body.innerHTML = citeHtml(text); }
+        else if (name === 'done') {
+          body.innerHTML = citeHtml(data.text);
+          const cards = document.createElement('div'); cards.className = 'cards';
+          (data.cited || []).forEach(id => events[id] && cards.append(ecard(events[id], question)));
+          if (cards.children.length) ad.append(cards);
+          const m = document.createElement('div'); m.className = 'meta';
+          m.textContent = `${body.dataset.status || ''} \u00b7 ${data.seconds} s` + ((data.cited || []).length ? '' : ' \u00b7 no events cited');
+          ad.append(m);
+        } else if (name === 'error') { body.classList.remove('typing'); body.textContent = 'Error: ' + data.error; }
+      }
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+  } catch (e) { body.classList.remove('typing'); body.textContent = 'Error: ' + e; }
+  ad.querySelectorAll('.cite').forEach(c => c.onclick = () => { const e = evCache[c.dataset.id]; if (e && e.clip) playClip(e.id); });
+  $('askbtn').disabled = false; $('q').focus();
+}
+
+async function playClip(id) {
+  const ev = await (await fetch('/api/event/' + id)).json();        // fresh copy: the clip may have just finished
+  const c = ev.clip; if (!c) return;
+  if (!c.ts_end) { alert('This clip is still being recorded. Try again in a few seconds.'); return; }
+  const firstReason = Math.min(...((ev.objects && ev.objects.reasons) || [{ts: ev.ts_start}]).map(r => r.ts));
+  const v = $('zvid');
+  $('zimg').style.display = 'none'; v.style.display = 'block';
+  v.src = '/clips/' + c.path;
+  v.onloadedmetadata = () => { v.currentTime = Math.max(0, firstReason - c.ts_start - 2); v.play(); };
+  $('zcap').textContent = `${fmt(c.ts_start)}\u2013${fmt(c.ts_end)} (${Math.round(c.ts_end - c.ts_start)} s) \u2014 ${ev.text}`;
+  $('zoom').showModal();
+}
+async function load() { (await (await fetch('/api/events?limit=50')).json()).forEach(e => render(e, false)); }
+function live() {
+  const es = new EventSource('/api/events/stream');
+  es.onmessage = m => render(JSON.parse(m.data), true);
+}
+async function status() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    $('fps').textContent = s.camera.fps;
+    $('lat').textContent = s.narrator.last_latency_s ? s.narrator.last_latency_s + ' s' : '-';
+    $('det').textContent = s.watcher ? `${(s.watcher.backend || '').toUpperCase()} \u00b7 ${s.watcher.fps} fps \u00b7 ${s.watcher.detector_ms} ms` : 'off';
+    let st = s.narrator.paused ? 'paused' : s.narrator.state;
+    if (s.camera.error) st = s.camera.error;
+    if (s.narrator.last_error) st += ' · ' + s.narrator.last_error.slice(0, 60);
+    $('state').textContent = st;
+    $('pause').textContent = s.narrator.paused ? 'Resume' : 'Pause';
+    const rp = $('recpill');
+    rp.className = 'pill rec' + (s.narrator.paused ? ' off' : s.recording ? ' on' : '');
+    $('rec').textContent = s.narrator.paused ? 'paused · not saving' : s.recording ? 'saving clip' : 'watching';
+    if (s.storage) {
+      $('disk').textContent = s.storage.free_gb + ' GB free';
+      $('diskpill').className = 'pill' + (s.storage.free_gb < s.storage.min_free_gb * 2 ? ' warn' : '');
+      $('keep').textContent = `Frames are kept ${s.storage.frames_hours} h, event clips ${s.storage.clips_days} days.`;
+    }
+    window._paused = s.narrator.paused;
+  } catch (e) { $('state').textContent = 'offline'; }
+}
+async function describeNow() { await fetch('/api/caption', {method:'POST'}); status(); }
+async function togglePause() { await fetch('/api/pause?on=' + !window._paused, {method:'POST'}); status(); }
+// live detection boxes, drawn over the video (the image is letterboxed with object-fit: contain)
+const COLORS = {person:'#ff9f5a', car:'#5ad1ff', truck:'#5ad1ff', bus:'#5ad1ff', motorcycle:'#5ad1ff', bicycle:'#9dff5a', dog:'#ffd95a', cat:'#ffd95a'};
+async function overlay() {
+  try {
+    const v = await (await fetch('/api/tracks')).json();
+    const img = $('vid'), c = $('overlay'), box = $('vbox');
+    c.width = box.clientWidth; c.height = box.clientHeight;
+    const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+    if (!img.naturalWidth) return;
+    const s = Math.min(c.width / img.naturalWidth, c.height / img.naturalHeight);
+    const w = img.naturalWidth * s, h = img.naturalHeight * s, ox = (c.width - w) / 2, oy = (c.height - h) / 2;
+    ctx.font = '700 12px Lato, sans-serif'; ctx.lineWidth = 2;
+    for (const t of v.tracks || []) {
+      const [x1, y1, x2, y2] = t.box, col = COLORS[t.cls] || '#c7a8ff';
+      ctx.strokeStyle = col; ctx.strokeRect(ox + x1*w, oy + y1*h, (x2-x1)*w, (y2-y1)*h);
+      const label = `${t.cls} #${t.id}`; const tw = ctx.measureText(label).width + 8;
+      ctx.fillStyle = col; ctx.fillRect(ox + x1*w, oy + y1*h - 16, tw, 16);
+      ctx.fillStyle = '#0e1014'; ctx.fillText(label, ox + x1*w + 4, oy + y1*h - 4);
+    }
+  } catch (e) {}
+}
+load().then(live); status(); setInterval(status, 2000); setInterval(overlay, 250);
+</script>
+</body></html>

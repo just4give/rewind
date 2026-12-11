@@ -1,0 +1,32 @@
+[
+ {
+  "backend": "cpu2",
+  "load_s": 0.06,
+  "model_ms": 71.9,
+  "model_p90_ms": 74.5,
+  "detect_ms": 73.8,
+  "cpu_ms_per_frame": 152.9,
+  "max_fps": 13.5,
+  "detections": 45
+ },
+ {
+  "backend": "npu-fp16",
+  "error": "[ONNXRuntimeError] : 1 : FAIL : This session contains graph nodes that are assigned to the default CPU EP, but fallback to CPU EP has been explicitly disabled by the user."
+ },
+ {
+  "backend": "npu-int8",
+  "error": "[ONNXRuntimeError] : 1 : FAIL : This session contains graph nodes that are assigned to the default CPU EP, but fallback to CPU EP has been explicitly disabled by the user."
+ },
+ {
+  "backend": "gpu",
+  "load_s": 1.74,
+  "model_ms": 30.7,
+  "model_p90_ms": 34.6,
+  "detect_ms": 34.2,
+  "cpu_ms_per_frame": 11.2,
+  "max_fps": 29.2,
+  "detections": 45,
+  "recall_vs_cpu": 1.0,
+  "precision_vs_cpu": 1.0
+ }
+]

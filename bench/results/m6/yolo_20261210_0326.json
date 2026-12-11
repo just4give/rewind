@@ -1,0 +1,36 @@
+[
+ {
+  "backend": "cpu2",
+  "load_s": 0.06,
+  "model_ms": 80.1,
+  "model_p90_ms": 89.1,
+  "detect_ms": 75.8,
+  "cpu_ms_per_frame": 155.8,
+  "max_fps": 13.2,
+  "detections": 45
+ },
+ {
+  "backend": "cpu8",
+  "load_s": 0.03,
+  "model_ms": 43.3,
+  "model_p90_ms": 84.4,
+  "detect_ms": 36.4,
+  "cpu_ms_per_frame": 339.1,
+  "max_fps": 27.5,
+  "detections": 45,
+  "recall_vs_cpu": 1.0,
+  "precision_vs_cpu": 1.0
+ },
+ {
+  "backend": "gpu",
+  "load_s": 1.38,
+  "model_ms": 32.2,
+  "model_p90_ms": 32.7,
+  "detect_ms": 35.1,
+  "cpu_ms_per_frame": 11.2,
+  "max_fps": 28.5,
+  "detections": 45,
+  "recall_vs_cpu": 1.0,
+  "precision_vs_cpu": 1.0
+ }
+]
