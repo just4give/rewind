@@ -224,7 +224,7 @@ async function status() {
   try {
     const s = await (await fetch('/api/status')).json();
     $('fps').textContent = s.camera.fps;
-    $('lat').textContent = s.narrator.last_latency_s ? s.narrator.last_latency_s + ' s' : '-';
+    $('lat').textContent = (s.llm ? s.llm.backend.toUpperCase() + ' \u00b7 ' : '') + (s.narrator.last_latency_s ? s.narrator.last_latency_s + ' s' : '-');
     $('det').textContent = s.watcher ? `${(s.watcher.backend || '').toUpperCase()} \u00b7 ${s.watcher.fps} fps \u00b7 ${s.watcher.detector_ms} ms` : 'off';
     let st = s.narrator.paused ? 'paused' : s.narrator.state;
     if (s.camera.error) st = s.camera.error;

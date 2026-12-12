@@ -13,7 +13,7 @@ import urllib.request
 from datetime import datetime
 from pathlib import Path
 
-from . import config, db, memory
+from . import config, db, llm, memory
 from .narrator import caption_frames
 from .timeparse import TZ, window
 
@@ -31,6 +31,7 @@ Rules:
 - Be brief: one to four sentences."""
 
 CITE = re.compile(r"\[E(\d+)\]")
+BARE_ID = re.compile(r"(?<![\[\w])E(\d{2,})(?![\]\w])")
 # requests to create something rather than ask about the past: answered without the LLM
 OFF_TOPIC = re.compile(r"^\s*(please\s+|can you\s+|could you\s+)?(write|compose|generate|create|draft|make up|tell me a|translate|sing)\b"
                        r"|^(?!\s*(what|when|where|who|which|was|were|did|does|do|is|are|has|have|had|how|any)\b).*\b(poem|haiku|lyrics|joke)\b", re.I)
@@ -80,8 +81,10 @@ def candidates(question, k=10):
 def event_line(e):
     reasons = "; ".join(r.get("note", "") for r in ((e.get("objects") or {}).get("reasons") or []) if r.get("note"))
     text = e["text"] if len(e["text"]) <= 220 else e["text"][:217].rsplit(" ", 1)[0] + "..."
-    return (f"[E{e['id']}] {fmt_time(e['ts'])}{' (video)' if e.get('clip') else ''}: {text}"
-            + (f" (detector: {reasons})" if reasons else ""))
+    line = f"[E{e['id']}] {fmt_time(e['ts'])}{' (video)' if e.get('clip') else ''}: {text}"
+    if llm.backend() == "npu":          # the NPU build answers more accurately without the detector's hints
+        return line
+    return line + (f" (detector: {reasons})" if reasons else "")
 
 
 def card(e):
@@ -114,10 +117,8 @@ def answer_stream(question):
             + f"Event log:\n{log}\n\nQuestion: {question}")
     body = {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}],
             "max_tokens": config.CHAT_MAX_TOKENS, "temperature": 0.1, "stream": True}
-    req = urllib.request.Request(config.LLM_URL + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
     text = ""
-    with urllib.request.urlopen(req, timeout=300) as r:
+    with llm.request(body) as r:
         for raw in r:
             line = raw.decode("utf-8", "ignore").strip()
             if not line.startswith("data:") or line == "data: [DONE]":
@@ -127,6 +128,8 @@ def answer_stream(question):
                 text += delta
                 yield "token", {"text": delta}
     ids = {e["id"] for e in evs}
+    # models sometimes write "event E4109" without brackets: bracket ids that are real candidates so they link
+    text = BARE_ID.sub(lambda m: f"[E{m.group(1)}]" if int(m.group(1)) in ids else m.group(0), text)
     cited = [int(i) for i in dict.fromkeys(CITE.findall(text))]
     yield "done", {"text": text, "cited": [i for i in cited if i in ids],
                    "invalid": [i for i in cited if i not in ids], "seconds": round(time.time() - t_start, 1)}

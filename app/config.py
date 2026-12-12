@@ -34,7 +34,12 @@ CLIP_CRF = _env("CLIP_CRF", 26, int)                   # x264 quality (lower = b
 CLIP_RETENTION_DAYS = _env("CLIP_RETENTION_DAYS", 7.0, float)
 
 # narrator
-LLM_URL = _env("LLM_URL", "http://127.0.0.1:8080")
+LLM_URL = _env("LLM_URL", "http://127.0.0.1:8080")                 # llama-server (CPU backend)
+# where Qwen2.5-VL-7B runs: "npu" = Qualcomm's Genie container on the Hexagon NPU (genie/, ~12 s per caption),
+# "cpu" = llama-server (~28 s). See PLAN.md, milestone 6.
+LLM_BACKEND = _env("LLM_BACKEND", "npu")
+NPU_URL = _env("NPU_URL", "http://127.0.0.1:9001")
+NPU_MODEL = _env("NPU_MODEL", "qwen2_5_vl_7b_instruct")
 HEARTBEAT_S = _env("HEARTBEAT_S", 120, float)         # background caption at least this often (triggers do the rest)
 VLM_LONG_SIDE = _env("VLM_LONG_SIDE", 448, int)       # frames are shrunk to this before captioning (448 px ~ 14 s on CPU, 640 px ~ 22 s)
 VLM_FRAMES = _env("VLM_FRAMES", 1, int)               # frames per caption; 2+ shows motion but each frame adds ~7 s of image encoding on CPU

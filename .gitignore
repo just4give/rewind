@@ -7,3 +7,6 @@ recordings/
 # media never goes in git (footage lives in ../rewind-archive)
 *.mp4
 *.mov
+
+# editor files
+.vscode/

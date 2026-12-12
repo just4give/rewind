@@ -120,7 +120,7 @@ Scripts: `bench/m6/` (prep_yolo_inputs, quantize_yolo, bench_yolo, bench_qwen_np
 |---|---|---|
 | CPU, llama.cpp Q4_K_M | 38 s | image + prompt 297 tokens in 22.8 s, then 4.7 tok/s (7.6 tok/s without the detector sharing the CPU) |
 | Adreno GPU, llama.cpp OpenCL | crash | vision encoder segfaults; text-only 2-3x slower than CPU (milestone 1) |
-| Hexagon NPU, AI Hub Genie w4a16 (QCS9075 build) | **blocked on Ubuntu** | Qualcomm publishes 8.3 tok/s, 0.15-2.5 s to first token for this board on Qualcomm Linux 1.9 |
+| Hexagon NPU, AI Hub Genie w4a16 (QCS9075 build) | **11.6-11.9 s via Qualcomm's container (see update below)** | Qualcomm publishes 8.3 tok/s, 0.15-2.5 s to first token for this board on Qualcomm Linux 1.9 |
 
 Why the NPU run is blocked: the QCS9075 bundle (QAIRT 2.50) needs QNN >= 2.50 (PPA has 2.49: "create from
 binary err 5000"); with the 2.52 libraries from onnxruntime-qnn (and a copy of `genie-app` so its RPATH doesn't
@@ -152,13 +152,64 @@ folder (`.venv/qnn-lib`: the pip QNN libraries + a `libcdsprpc.so` symlink) and 
 `ADSP_LIBRARY_PATH` before starting the app (rewind.sh, restart and the systemd unit all use it).
 `app/detector.py` tries `npu`, then `gpu`, then `cpu`, and the header pill shows which one is running.
 
+### Update 2026-12-10: Qwen2.5-VL-7B runs on the NPU (Qualcomm's LLM/VLM container, Ubuntu)
+
+The earlier crash had a configuration cause, not an OS one: the user's locked-memory limit was ~4.1 GB
+(`ulimit -l` = 4323232 KB). The 0.7 GB vision encoder fit, encoder + 4 GB language model did not, and FastRPC
+reported "failed to map buffer". Qualcomm's container (dragonwingdocs: "Running the LLM/VLM container") runs with
+`memlock: -1`, `SYS_RESOURCE` and both NPU cores (`/dev/fastrpc-cdsp`, `/dev/fastrpc-cdsp1`).
+
+Setup: `docker.io`, `docker-compose`, user in `docker` group; model release **v0.53.1**
+(`qwen2_5_vl_7b_instruct-genie-w4a16-qualcomm_qcs9075`) unzipped in `~/models/genie`; compose file
+`docker-compose-qcs9100-ubuntu.yaml` (CodeLinaro, iot-solutions.lnx.1.0); started with
+`GENAI_MODEL_DIR=/home/ubuntu/models/genie MAX_ACTIVE_MODELS=1 docker-compose -f docker-compose-qcs9100-ubuntu.yaml up -d`.
+OpenAI-compatible API on port 9001, model id `qwen2_5_vl_7b_instruct`.
+
+| Same 504x336 frame, same narrator prompt | Caption |
+|---|---|
+| CPU, llama.cpp Q4_K_M (detector on NPU) | 28.4 s |
+| **NPU, Genie w4a16, first call (includes loading)** | **20.2 s** |
+| **NPU, warm** | **11.6-11.9 s** (measured while llama-server was busy on the CPU) |
+
+Container: ~0.2% CPU at rest, 3.9 GB RAM. Captions match the CPU's in content.
+To do: switch Rewind's narrator + chat to this backend behind a setting (the build takes one image per request, so
+multi-frame trigger captions need a tiled image or a single frame); Pause must also stop trigger captions (bug).
+
+### Update 2026-12-11: Rewind runs Qwen on the NPU (default)
+
+`LLM_BACKEND=npu` (default) sends narration and chat to the Genie container; `LLM_BACKEND=cpu` goes back to
+llama-server. `app/llm.py` holds the switch. Container files live in `genie/` (Qualcomm's compose file untouched, plus
+`docker-compose.rewind.yaml` with `restart: unless-stopped`, and `.env` with the model folder), so Docker brings it
+back after every reboot. `./rewind.sh genie up|down|logs`; `./rewind.sh status` shows both backends.
+
+NPU-specific handling:
+- one image per request: trigger captions send their 2-3 frames as one numbered grid image (`llm.grid_image`);
+- the Genie bundle samples with top-k 40 / top-p 0.9 by default: Rewind sends top_k 1, top_p 1.0;
+- chat prompts leave out the detector's notes on the NPU (the 4-bit NPU build picked a wrong event with them; with
+  them removed, bus / FedEx / dog questions all answer correctly); bare "E4109" in answers is bracketed so it links.
+
+| Same questions (real Rewind history) | CPU (llama.cpp) | NPU (Genie) |
+|---|---|---|
+| Chat answer ("When did the school bus arrive today?" etc.) | 70-80 s | **7.6-9.5 s** |
+| Caption, 1 frame | 28.4 s | **~10-17 s** |
+| Trigger caption, 2-3 frames (grid) | ~30 s | **7-11 s** |
+
+Detector shares the NPU: 8 ms/frame idle, ~27-29 ms while Qwen is generating (budget at 5 fps: 200 ms).
+Also fixed: Pause now stops trigger captions too.
+
+llama.cpp on the NPU (tried first, 2026-12-11): built with the Snapdragon toolchain v0.8 (Hexagon SDK 6.7,
+`ghcr.io/snapdragon-toolchain/arm64-linux:v0.8`) for v73, installed in `~/llama-hexagon`. It finds HTP0 and loads a
+Q4_0 Qwen2.5-VL-7B, but every FastRPC buffer map fails ("possibly out of IOVA space"), even for a 1B model and with
+memlock unlimited, smaller buffers (GGML_HEXAGON_MBUF) or more sessions. Next to explore: newer fastrpc / kernel on
+Ubuntu, or report upstream. Genie's memory registration works on the same board.
+
 ### Resulting split
 
 | Processor | Job |
 |---|---|
-| Hexagon NPU | YOLO11n detection (3 ms/frame; could run every camera frame) |
+| Hexagon NPU | YOLO11n detection (3 ms/frame) and Qwen2.5-VL-7B via Genie (narration + chat) |
 | Adreno GPU | fallback detector; free for image pre-processing / display |
-| CPU | Qwen2.5-VL-7B (llama.cpp), app, tracker, database, search, clip encoding |
+| CPU | app, tracker, database, search, clip encoding; llama.cpp as fallback model backend |
 
 ## Chat (how it works)
 

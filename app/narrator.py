@@ -11,7 +11,7 @@ import urllib.request
 import cv2
 import numpy as np
 
-from . import config, db, memory
+from . import config, llm, db, memory
 
 
 def _shrink(jpeg_bytes, long_side):
@@ -24,20 +24,24 @@ def _shrink(jpeg_bytes, long_side):
 
 
 def caption_frames(paths, prompt=None, max_tokens=None, long_side=None):
-    """Describe a list of frame files (oldest first). Returns (text, model_name, seconds)."""
-    content = []
-    for p in paths:
-        b64 = base64.b64encode(_shrink(p.read_bytes(), long_side or config.VLM_LONG_SIDE)).decode()
-        content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + b64}})
-    content.append({"type": "text", "text": prompt or config.NARRATOR_PROMPT.format(n=len(paths))})
+    """Describe a list of frame files (oldest first). Returns (text, model_name, seconds).
+    On the NPU backend (one image per request) several frames are sent as one numbered grid image."""
+    side = long_side or config.VLM_LONG_SIDE
+    jpegs = [_shrink(p.read_bytes(), side) for p in paths]
+    prompt = prompt or config.NARRATOR_PROMPT.format(n=len(paths))
+    if llm.backend() == "npu" and len(jpegs) > 1:
+        jpegs = [llm.grid_image(jpegs, config.VLM_LONG_SIDE)]
+        prompt += llm.GRID_NOTE.format(n=len(paths))
+    content = [{"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(j).decode()}}
+               for j in jpegs]
+    content.append({"type": "text", "text": prompt})
     body = {"messages": [{"role": "user", "content": content}],
             "max_tokens": max_tokens or config.VLM_MAX_TOKENS, "temperature": 0.2, "repeat_penalty": 1.1}
-    req = urllib.request.Request(config.LLM_URL + "/v1/chat/completions", data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
     t0 = time.time()
-    with urllib.request.urlopen(req, timeout=300) as r:
+    with llm.request(body) as r:
         out = json.loads(r.read())
-    return out["choices"][0]["message"]["content"].strip(), out.get("model", ""), round(time.time() - t0, 2)
+    model = out.get("model", "") or llm.backend()
+    return out["choices"][0]["message"]["content"].strip(), model, round(time.time() - t0, 2)
 
 
 NO_CHANGE = re.compile(r"^\W*(no change|nothing (has )?changed|the scene (remains|is) (largely |mostly )?(unchanged|the same)|"
@@ -67,11 +71,7 @@ class Narrator:
         return self.status["state"] == "captioning" or not self.requests.empty()
 
     def _llm_ready(self):
-        try:
-            with urllib.request.urlopen(config.LLM_URL + "/health", timeout=3) as r:
-                return json.loads(r.read()).get("status") == "ok"
-        except Exception:
-            return False
+        return llm.ready()
 
     def _loop(self):
         last = 0.0
@@ -82,6 +82,8 @@ class Narrator:
                 if self.paused or time.time() - last < config.HEARTBEAT_S:
                     continue
                 kind, objects = "heartbeat", None
+            if self.paused:                   # privacy pause: no captions of any kind (event ones are dropped)
+                continue
             if self.hold > 0:                 # a question is being answered: put the request back and wait
                 if kind != "heartbeat":
                     self.requests.put((kind, objects))
@@ -89,7 +91,7 @@ class Narrator:
                 time.sleep(0.5)
                 continue
             if not self._llm_ready():
-                self.status.update(state="waiting for llama-server", last_error=None)
+                self.status.update(state=f"waiting for the model ({llm.backend()})", last_error=None)
                 time.sleep(3)
                 continue
             if kind == "trigger" and objects and objects.get("reasons"):

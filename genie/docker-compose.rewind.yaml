@@ -1,0 +1,5 @@
+# Rewind's additions to Qualcomm's compose file (kept separate so their file stays untouched):
+# start again automatically after a reboot or a crash.
+services:
+  genai-llm-vlm-service:
+    restart: unless-stopped

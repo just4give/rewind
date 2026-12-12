@@ -11,7 +11,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Body
 from fastapi.responses import FileResponse, StreamingResponse, JSONResponse
 
-from . import config, db, memory, chat
+from . import config, db, llm, memory, chat
 from .camera import Camera
 from .narrator import Narrator
 from .watcher import Watcher
@@ -130,6 +130,7 @@ def status():
             "storage": {"free_gb": round(disk_free_gb(), 1), "min_free_gb": config.MIN_FREE_GB,
                         "frames_hours": config.RETENTION_HOURS, "clips_days": config.CLIP_RETENTION_DAYS},
             "narrator": {**narrator.status, "paused": narrator.paused, "heartbeat_s": config.HEARTBEAT_S},
+            "llm": {"backend": llm.backend(), "url": llm.base_url()},
             "watcher": ({k: v for k, v in watcher.view().items() if k != "tracks"} if watcher else None),
             "server_time": time.time()}
 
